@@ -1,60 +1,130 @@
 /**
  * server.ts
- * AI Studio preview server on port 3000.
- * Spawns the Python backend bridge (feature-phone-quiz/backend/dev_bridge.py)
- * and serves the separated HTML/CSS/JS frontend (feature-phone-quiz/frontend/).
+ * Production & preview Express server for GraminSMS Quiz.
+ * - Listens immediately on process.env.PORT (or 3000) so Cloud Run health checks succeed.
+ * - Uses the Python backend bridge when python3 is installed and dev_bridge.py is ready.
+ * - Automatically falls back to the built-in Node.js SQLite backend (`server-fallback.ts`)
+ *   whenever python3 is unavailable (e.g., Cloud Run Node.js runtime containers).
+ * - Uses strictly erasable TypeScript syntax so `node server.ts` runs directly in Node 22+.
  */
 
 import express from 'express';
-import {spawn, ChildProcess} from 'node:child_process';
+import {spawn, type ChildProcess} from 'node:child_process';
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createNodeFallbackRouter} from './server-fallback.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const FRONTEND_DIR = path.join(__dirname, 'feature-phone-quiz', 'frontend');
+function resolveFrontendDir(): string {
+  const candidates = [
+    path.join(__dirname, 'feature-phone-quiz', 'frontend'),
+    path.join(__dirname, 'dist', 'frontend'),
+    path.join(__dirname, 'dist'),
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, 'teacher.html')) && fs.existsSync(path.join(dir, 'index.html'))) {
+      return dir;
+    }
+  }
+  return candidates[0];
+}
+
+const FRONTEND_DIR = resolveFrontendDir();
 const BRIDGE_SCRIPT = path.join(__dirname, 'feature-phone-quiz', 'backend', 'dev_bridge.py');
 const PORT = Number(process.env.PORT || 3000);
 
-function startPythonBridge(): Promise<{port: number; proc: ChildProcess}> {
-  return new Promise((resolve, reject) => {
-    const proc = spawn('python3', [BRIDGE_SCRIPT], {
-      cwd: path.join(__dirname, 'feature-phone-quiz'),
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+type BackendMode =
+  | {kind: 'python'; port: number; proc: ChildProcess}
+  | {kind: 'node'; router: express.Router};
 
-    let resolved = false;
+function tryStartPythonBridge(timeoutMs = 5000): Promise<{port: number; proc: ChildProcess} | null> {
+  if (process.env.FORCE_NODE_BACKEND === '1' || !fs.existsSync(BRIDGE_SCRIPT)) {
+    return Promise.resolve(null);
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (result: {port: number; proc: ChildProcess} | null) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        resolve(result);
+      }
+    };
+
+    let proc: ChildProcess;
+    try {
+      proc = spawn('python3', [BRIDGE_SCRIPT], {
+        cwd: path.join(__dirname, 'feature-phone-quiz'),
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch {
+      finish(null);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      try {
+        proc.kill('SIGTERM');
+      } catch {
+        // ignore kill error
+      }
+      finish(null);
+    }, timeoutMs);
+
     let buffer = '';
-
-    proc.stdout.on('data', (chunk: Buffer) => {
+    proc.stdout?.on('data', (chunk: Buffer) => {
       buffer += chunk.toString('utf8');
       const match = buffer.match(/READY:(\d+)/);
-      if (match && !resolved) {
-        resolved = true;
-        resolve({port: Number(match[1]), proc});
+      if (match) {
+        finish({port: Number(match[1]), proc});
       }
     });
 
-    proc.stderr.on('data', (chunk: Buffer) => {
-      console.error('[python-backend]', chunk.toString('utf8'));
+    proc.stderr?.on('data', (chunk: Buffer) => {
+      const text = chunk.toString('utf8').trim();
+      if (text) console.error('[python-backend]', text);
     });
 
-    proc.on('exit', (code) => {
-      if (!resolved) {
-        reject(new Error(`Python backend exited early with code ${code}`));
-      }
+    proc.on('error', () => {
+      finish(null);
+    });
+
+    proc.on('exit', () => {
+      finish(null);
     });
   });
 }
 
-async function main() {
-  const {port: bridgePort, proc: bridgeProc} = await startPythonBridge();
+async function initBackend(): Promise<BackendMode> {
+  const py = await tryStartPythonBridge();
+  if (py) {
+    return {kind: 'python', port: py.port, proc: py.proc};
+  }
+  console.warn('[server] Python bridge unavailable; activating built-in Node SQLite backend.');
+  return {kind: 'node', router: createNodeFallbackRouter()};
+}
+
+function main() {
+  const app = express();
+
+  let activeBackend: BackendMode | null = null;
+  const backendReady: Promise<BackendMode> = initBackend().then((backend) => {
+    activeBackend = backend;
+    return backend;
+  });
 
   const cleanup = () => {
-    if (!bridgeProc.killed) {
-      bridgeProc.kill('SIGTERM');
+    if (activeBackend?.kind === 'python' && !activeBackend.proc.killed) {
+      try {
+        activeBackend.proc.kill('SIGTERM');
+      } catch {
+        // ignore cleanup error
+      }
     }
   };
   process.on('SIGINT', () => {
@@ -67,32 +137,45 @@ async function main() {
   });
   process.on('exit', cleanup);
 
-  const app = express();
+  app.get('/healthz', (_req, res) => {
+    res.status(200).json({status: 'ok'});
+  });
 
-  // Proxy /api/* directly to the Python backend bridge
-  app.use('/api', (req, res) => {
-    const proxyReq = http.request(
-      {
-        hostname: '127.0.0.1',
-        port: bridgePort,
-        path: req.originalUrl,
-        method: req.method,
-        headers: {
-          ...req.headers,
-          host: `127.0.0.1:${bridgePort}`,
+  // Route /api/* either to Python bridge or built-in Node SQLite fallback
+  app.use('/api', async (req, res, next) => {
+    try {
+      const backend = activeBackend || (await backendReady);
+      if (backend.kind === 'node') {
+        return backend.router(req, res, next);
+      }
+
+      const proxyReq = http.request(
+        {
+          hostname: '127.0.0.1',
+          port: backend.port,
+          path: req.originalUrl,
+          method: req.method,
+          headers: {
+            ...req.headers,
+            host: `127.0.0.1:${backend.port}`,
+          },
         },
-      },
-      (proxyRes) => {
-        res.writeHead(proxyRes.statusCode || 500, proxyRes.headers);
-        proxyRes.pipe(res, {end: true});
-      },
-    );
+        (proxyRes) => {
+          res.writeHead(proxyRes.statusCode || 500, proxyRes.headers);
+          proxyRes.pipe(res, {end: true});
+        },
+      );
 
-    proxyReq.on('error', (err) => {
-      res.status(502).json({error: `Backend bridge error: ${err.message}`});
-    });
+      proxyReq.on('error', (err) => {
+        if (!res.headersSent) {
+          res.status(502).json({error: `Backend bridge error: ${err.message}`});
+        }
+      });
 
-    req.pipe(proxyReq, {end: true});
+      req.pipe(proxyReq, {end: true});
+    } catch (err) {
+      next(err);
+    }
   });
 
   // Serve separated static frontend (HTML5, CSS3, Vanilla JS)
@@ -103,11 +186,8 @@ async function main() {
   });
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`GraminSMS Quiz running on http://0.0.0.0:${PORT} (Python bridge :${bridgePort})`);
+    console.log(`GraminSMS Quiz listening on http://0.0.0.0:${PORT} (frontend: ${FRONTEND_DIR})`);
   });
 }
 
-main().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+main();

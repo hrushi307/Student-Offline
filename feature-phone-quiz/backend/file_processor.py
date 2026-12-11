@@ -60,7 +60,13 @@ def validate_and_save_upload(filename, file_bytes, upload_dir=None):
         raise ValueError("File exceeds maximum allowed size of 5 MB.")
 
     target_dir = os.path.realpath(upload_dir or UPLOAD_DIR)
-    os.makedirs(target_dir, exist_ok=True)
+    try:
+        os.makedirs(target_dir, exist_ok=True)
+        if not os.access(target_dir, os.W_OK):
+            raise PermissionError("Upload directory not writable")
+    except OSError:
+        target_dir = os.path.realpath(os.path.join(tempfile.gettempdir(), "graminsms_uploads"))
+        os.makedirs(target_dir, exist_ok=True)
 
     saved_name = f"{secrets.token_hex(8)}_{clean_name}"
     dest_path = os.path.realpath(os.path.join(target_dir, saved_name))

@@ -25,6 +25,11 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const appFrontend = path.resolve(__dirname, 'feature-phone-quiz', 'frontend');
+          const distFrontend = path.resolve(distDir, 'frontend');
+          if (fs.existsSync(distDir) && fs.existsSync(appFrontend)) {
+            fs.cpSync(appFrontend, distFrontend, {recursive: true, force: true});
+          }
         },
       },
     ],

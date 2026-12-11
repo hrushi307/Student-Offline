@@ -17,8 +17,19 @@ DEFAULT_DB_PATH = os.path.join(BASE_DIR, "instance", "quiz.db")
 
 
 def get_db_path():
-    """Return the configured SQLite database file path."""
-    return os.environ.get("DATABASE_PATH", DEFAULT_DB_PATH)
+    """Return the configured SQLite database file path, falling back to /tmp if read-only."""
+    configured = os.environ.get("DATABASE_PATH")
+    if configured:
+        return configured
+    default_dir = os.path.dirname(DEFAULT_DB_PATH)
+    try:
+        os.makedirs(default_dir, exist_ok=True)
+        if os.access(default_dir, os.W_OK):
+            if not os.path.exists(DEFAULT_DB_PATH) or os.access(DEFAULT_DB_PATH, os.W_OK):
+                return DEFAULT_DB_PATH
+    except OSError:
+        pass
+    return os.path.join("/tmp", "graminsms_quiz.db")
 
 
 def get_connection(db_path=None):
