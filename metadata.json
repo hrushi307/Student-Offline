@@ -1,0 +1,6 @@
+{
+  "name": "GraminSMS Quiz",
+  "description": "Feature-Phone Quiz and Revision Service over a Simulated SMS Gateway for offline and rural learners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

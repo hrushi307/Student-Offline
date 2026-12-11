@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Learning – SMS Quiz Service | GraminSMS Quiz</title>
+  <meta name="description" content="Smart Learning – SMS Quiz Service. Feature-Phone Quiz and Revision Service over SMS with Teacher Dashboard, Student Dashboard, and Simulated SMS Gateway." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-wordmark">Smart Learning – SMS Quiz Service</a>
+      <button id="mobile-menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
+        <a href="/index.html" class="nav-link active">Login</a>
+        <a href="/teacher.html" class="nav-link">Teacher Dashboard</a>
+        <a href="/student.html" class="nav-link">Student Dashboard</a>
+        <a href="/results.html" class="nav-link">Results</a>
+      </nav>
+      <div class="header-actions">
+        <a id="header-auth-cta" href="#login-card" class="btn btn-primary btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- First Screen: Login + Project Overview -->
+    <section class="hero-section">
+      <div class="container login-shell-grid">
+        <div>
+          <p class="hero-kicker">Challenge 02 · Feature-Phone Quiz &amp; Revision Service over SMS</p>
+          <h1 class="hero-title">Smart Learning – SMS Quiz Service</h1>
+          <p class="hero-motto">"Learning Without Smartphones. Education Through Simple Messages."</p>
+          <p class="hero-copy">
+            An eco-friendly classroom platform built for rural and low-connectivity learners. Teachers generate, review, and distribute 160-character SMS quizzes, while students complete quizzes interactively or via our basic keypad phone simulator.
+          </p>
+          <div class="meta-line" style="margin-bottom:20px;">
+            <span class="gateway-label">SIMULATED SMS GATEWAY</span>
+            <span aria-hidden="true">·</span>
+            <span>Role-Based Access</span>
+            <span aria-hidden="true">·</span>
+            <span>160-Char GSM Standard</span>
+            <span aria-hidden="true">·</span>
+            <span>SQLite Persistent Storage</span>
+          </div>
+
+          <div class="grid-2" style="gap:14px;">
+            <div class="surface-card" style="padding:16px;">
+              <h2 class="card-title" style="font-size:1rem;">For Teachers</h2>
+              <p class="card-text">Generate questions from a topic or uploaded document, approve before publishing, send quizzes, download CSV/Excel/PDF reports, and run SMS Gateway error simulations.</p>
+            </div>
+            <div class="surface-card-tinted" style="padding:16px;">
+              <h2 class="card-title" style="font-size:1rem;">For Students</h2>
+              <p class="card-text">View assigned quizzes, answer step by step or reply START / A / B / C / D on the feature-phone simulator, see live scores, and test SMS error scenarios.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Login Card -->
+        <div id="login-card" class="login-card">
+          <div class="panel-header" style="margin-bottom:14px; padding-bottom:12px;">
+            <div>
+              <h2 class="panel-title">Smart Learning – SMS Quiz Service</h2>
+              <span class="form-hint">Sign in to access your authorized dashboard</span>
+            </div>
+            <span class="gateway-label">ROLE GUARD</span>
+          </div>
+
+          <div id="active-session-banner" class="session-banner hidden">
+            <div id="active-session-text" style="font-weight:600; font-size:0.9rem;"></div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <a id="continue-dashboard-link" href="/teacher.html" class="btn btn-primary btn-sm">Open My Dashboard</a>
+              <button id="sign-out-current-btn" type="button" class="btn btn-outline btn-sm">Sign Out</button>
+            </div>
+          </div>
+
+          <div id="login-alert" class="alert hidden" role="alert"></div>
+
+          <!-- Role Selection -->
+          <div class="form-group">
+            <label class="form-label">Select Role</label>
+            <div class="role-segmented-toggle" role="group" aria-label="Select account role">
+              <button type="button" class="role-tab-btn active" data-role="teacher" aria-pressed="true">Teacher</button>
+              <button type="button" class="role-tab-btn" data-role="student" aria-pressed="false">Student</button>
+            </div>
+            <input type="hidden" id="login-role" value="teacher" />
+          </div>
+
+          <form id="primary-login-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="login-identifier">Email / Username</label>
+              <input id="login-identifier" class="form-control" type="text" placeholder="teacher@graminsms.edu" autocomplete="username" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password</label>
+              <div class="password-field-wrap">
+                <input id="login-password" class="form-control" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+                <button id="toggle-password-btn" type="button" class="password-toggle-btn" aria-label="Show password">Show</button>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+              <button id="forgot-toggle-btn" type="button" class="btn btn-outline btn-sm">Forgot Password?</button>
+              <span class="form-hint">Passwords hashed with PBKDF2-SHA256</span>
+            </div>
+
+            <button id="login-submit-btn" type="submit" class="btn btn-primary" style="width:100%;">Login to Dashboard</button>
+          </form>
+
+          <!-- Demo Login Section -->
+          <div class="demo-credentials-box">
+            <div style="font-weight:700; font-size:0.86rem; color:var(--color-primary); margin-bottom:8px;">
+              Demo Login for Quick Testing
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+              <button id="demo-teacher-btn" type="button" class="btn btn-secondary btn-sm">Demo Teacher</button>
+              <button id="demo-student-btn" type="button" class="btn btn-outline btn-sm">Demo Student</button>
+            </div>
+            <div class="form-hint mono" style="line-height:1.5;">
+              Teacher: teacher@graminsms.edu / demo1234<br />
+              Student: kavita.verma / demo1234 (or asha.devi)
+            </div>
+          </div>
+
+          <!-- Verified Forgot Password Panel -->
+          <div id="forgot-password-panel" class="hidden" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--color-border);">
+            <h3 class="card-title" style="font-size:1rem;">Reset Forgotten Password</h3>
+            <form id="forgot-password-form">
+              <div class="form-grid" style="gap:10px;">
+                <div class="form-group">
+                  <label class="form-label" for="forgot-role">Account Role</label>
+                  <select id="forgot-role" class="form-control">
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="forgot-identifier">Email / Username</label>
+                  <input id="forgot-identifier" class="form-control" type="text" placeholder="kavita.verma" required />
+                </div>
+                <div class="form-group full-width">
+                  <label id="forgot-verify-label" class="form-label" for="forgot-verify-input">Registered Phone Number or Last 4 Digits</label>
+                  <input id="forgot-verify-input" class="form-control" type="text" placeholder="e.g., +919876500005 or 0005" required />
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label" for="forgot-new-password">New Password (min 6 chars)</label>
+                  <input id="forgot-new-password" class="form-control" type="password" minlength="6" required />
+                </div>
+              </div>
+              <button id="forgot-submit-btn" type="submit" class="btn btn-secondary btn-sm" style="width:100%;">Reset Password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Stats Proof Strip -->
+    <section class="proof-strip" aria-label="Live platform statistics">
+      <div class="container proof-grid">
+        <div class="proof-item">
+          <div class="proof-value" id="home-total-students">—</div>
+          <div class="proof-label">Registered Students</div>
+        </div>
+        <div class="proof-item">
+          <div class="proof-value" id="home-total-quizzes">—</div>
+          <div class="proof-label">Active SMS Quizzes</div>
+        </div>
+        <div class="proof-item">
+          <div class="proof-value" id="home-total-messages">—</div>
+          <div class="proof-label">Simulated SMS Dispatched</div>
+        </div>
+        <div class="proof-item">
+          <div class="proof-value" id="home-total-responses">—</div>
+          <div class="proof-label">Student Answers Evaluated</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Complete Quiz &amp; Simulated SMS Workflow</h2>
+          <p class="section-subtitle">
+            Built for rural classrooms: paperless quiz creation, 160-character GSM delivery, single-retry resilience, and instant scoring.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <div class="surface-card">
+            <div class="step-index">01. Login</div>
+            <h3 class="card-title">Role-Based Access</h3>
+            <p class="card-text">Teachers and Students sign in securely with hashed passwords and separate dashboards.</p>
+          </div>
+          <div class="surface-card">
+            <div class="step-index">02. Generate</div>
+            <h3 class="card-title">Topic or Study File</h3>
+            <p class="card-text">Teachers create quizzes from a topic or PDF/DOCX/PPTX/TXT/CSV/XLSX file and approve before publishing.</p>
+          </div>
+          <div class="surface-card">
+            <div class="step-index">03. Answer</div>
+            <h3 class="card-title">Web &amp; Feature Phone</h3>
+            <p class="card-text">Students complete quizzes step by step or text START and A/B/C/D on the feature-phone simulator.</p>
+          </div>
+          <div class="surface-card">
+            <div class="step-index">04. Test &amp; Export</div>
+            <h3 class="card-title">Error Testing &amp; Reports</h3>
+            <p class="card-text">Verify all 4 SMS error scenarios, single-retry recovery, and export CSV, Excel, or PDF reports.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Smart Learning – SMS Quiz Service · Challenge 02 · SIMULATED SMS GATEWAY</span>
+      <div class="footer-links">
+        <a href="/teacher.html">Teacher Dashboard</a>
+        <a href="/student.html">Student Dashboard</a>
+        <a href="/results.html">Results &amp; Analytics</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

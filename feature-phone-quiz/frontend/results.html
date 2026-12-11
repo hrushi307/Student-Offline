@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results &amp; Analytics Dashboard — Smart Learning – SMS Quiz Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-wordmark">Smart Learning – SMS Quiz Service</a>
+      <button id="mobile-menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
+        <a href="/index.html" class="nav-link">Login</a>
+        <a href="/teacher.html" class="nav-link">Teacher Dashboard</a>
+        <a href="/results.html" class="nav-link active">Results</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/teacher.html" class="btn btn-primary btn-sm">Teacher Dashboard</a>
+        <button id="results-logout-btn" type="button" class="btn btn-danger-outline btn-sm hidden">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-intro">
+    <div class="container page-intro-row">
+      <div>
+        <h1 class="page-title">Results &amp; Delivery Analytics Dashboard</h1>
+        <p class="page-subtitle">Live student leaderboard, class performance charts, non-responders tracking, and Simulated SMS Gateway logs.</p>
+      </div>
+      <div id="results-filter-controls" class="hidden" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <select id="results-quiz-filter" class="form-control" style="width:auto; min-width:240px;" aria-label="Filter by quiz">
+          <option value="">All Quizzes</option>
+        </select>
+        <button id="refresh-results-btn" type="button" class="btn btn-outline btn-sm">Refresh Report</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="results-unauthorized-panel" class="panel unauthorized-panel hidden">
+      <h2 class="panel-title" style="margin-bottom:10px;">Teacher Authorization Required</h2>
+      <p class="form-hint" id="results-unauthorized-msg" style="font-size:0.95rem; margin-bottom:18px;">
+        Class performance reports are restricted to authorized Teachers. Please sign in as a Teacher first.
+      </p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a href="/index.html" class="btn btn-primary">Go to Login Page</a>
+        <a id="results-student-home" href="/student.html" class="btn btn-outline hidden">Open Student Dashboard</a>
+      </div>
+    </section>
+
+    <div id="results-authorized-content" class="hidden">
+      <section class="kpi-grid" aria-label="Quiz completion summary">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Assigned</div>
+          <div class="kpi-value" id="res-total-assigned">0</div>
+          <div class="kpi-note">Students selected for quiz</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Completed</div>
+          <div class="kpi-value" id="res-completed">0</div>
+          <div class="kpi-note">Finished all questions</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Non-Responders</div>
+          <div class="kpi-value" id="res-non-responders">0</div>
+          <div class="kpi-note">No answers recorded yet</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Class Average</div>
+          <div class="kpi-value" id="res-avg-pct">0%</div>
+          <div class="kpi-note">Among responding learners</div>
+        </div>
+      </section>
+
+      <div class="charts-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Class Performance Chart (Score %)</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="scores-bar-chart"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">SIMULATED SMS GATEWAY Status</h2>
+          </div>
+          <div class="chart-box">
+            <canvas id="delivery-doughnut-chart"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Student Leaderboard &amp; Performance Report</h2>
+          <span class="form-hint">Calculated from SQLite student_answers and results tables</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="num-col">Rank</th>
+                <th>Student Name</th>
+                <th>Quiz Name</th>
+                <th class="num-col">Questions</th>
+                <th class="num-col">Correct</th>
+                <th class="num-col">Incorrect</th>
+                <th class="num-col">Score</th>
+                <th class="num-col">Percentage</th>
+                <th>Response Status</th>
+                <th>SMS Delivery</th>
+              </tr>
+            </thead>
+            <tbody id="results-leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="dashboard-split">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Non-Responders List</h2>
+            <span class="form-hint">Students requiring teacher follow-up</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>Phone</th>
+                  <th>Village</th>
+                  <th>Quiz</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="non-responders-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Failed, Delayed &amp; Retried SMS Records</h2>
+            <span class="gateway-label">SIMULATED SMS GATEWAY</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Phone</th>
+                  <th>Status</th>
+                  <th class="num-col">Attempt #</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="failed-deliveries-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Smart Learning – SMS Quiz Service · Results &amp; Delivery Analytics</span>
+      <div class="footer-links">
+        <a href="/index.html">Login Page</a>
+        <a href="/teacher.html">Teacher Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/vendor/chart.umd.min.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/results.js"></script>
+</body>
+</html>

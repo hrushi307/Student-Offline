@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Quiz Access — GraminSMS Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-wordmark">GraminSMS Quiz</a>
+      <button id="mobile-menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
+        <a href="/index.html" class="nav-link">Home</a>
+        <a href="/teacher.html" class="nav-link">Teacher</a>
+        <a href="/student.html" class="nav-link">Student Phone</a>
+        <a href="/results.html" class="nav-link">Results</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/student.html" class="btn btn-outline btn-sm">Use Feature-Phone SMS</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-intro">
+    <div class="container page-intro-row">
+      <div>
+        <h1 class="page-title" id="web-quiz-title">Loading Quiz...</h1>
+        <p class="page-subtitle" id="web-quiz-meta">Verifying shareable quiz link</p>
+      </div>
+      <a href="/student.html" class="btn btn-secondary btn-sm">Prefer Feature-Phone SMS?</a>
+    </div>
+  </section>
+
+  <main class="container" style="max-width:860px;">
+    <div id="web-quiz-alert" class="alert hidden" role="status"></div>
+
+    <section id="web-quiz-form-panel" class="panel hidden">
+      <form id="web-quiz-submit-form">
+        <div class="form-group">
+          <label class="form-label" for="web-student-select">Select Your Student Profile</label>
+          <select id="web-student-select" class="form-control" required></select>
+          <span class="form-hint">One submission per student is allowed. Scores sync directly with the Teacher Results Dashboard.</span>
+        </div>
+
+        <div id="web-questions-container"></div>
+
+        <button id="web-submit-btn" type="submit" class="btn btn-primary" style="width:100%; margin-top:12px;">
+          Submit Quiz Answers
+        </button>
+      </form>
+    </section>
+
+    <section id="web-quiz-result-panel" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">Quiz Completed — Your Score &amp; Explanations</h2>
+        <span class="mono" id="web-result-score"></span>
+      </div>
+      <div id="web-result-feedback"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>GraminSMS Quiz · Responsive Web Quiz Link</span>
+      <div class="footer-links">
+        <a href="/student.html">Feature-Phone Simulator</a>
+        <a href="/results.html">Results Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/quiz-link.js"></script>
+</body>
+</html>

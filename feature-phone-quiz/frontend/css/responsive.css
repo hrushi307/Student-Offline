@@ -1,0 +1,78 @@
+/*
+ * responsive.css
+ * Responsive breakpoints for tablets and mobile devices.
+ */
+
+@media (max-width: 1024px) {
+  .hero-grid,
+  .dashboard-split,
+  .charts-grid,
+  .simulator-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .proof-grid,
+  .kpi-grid,
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .header-inner {
+    gap: 12px;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 66px;
+    left: 0;
+    right: 0;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 20px 16px;
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .header-actions {
+    display: none;
+  }
+
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .proof-grid,
+  .kpi-grid,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-section {
+    padding: 36px 0 32px;
+  }
+
+  .phone-chassis {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+}

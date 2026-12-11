@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Teacher Dashboard — Smart Learning – SMS Quiz Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-wordmark">Smart Learning – SMS Quiz Service</a>
+      <button id="mobile-menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
+        <a href="/index.html" class="nav-link">Login</a>
+        <a href="/teacher.html" class="nav-link active">Teacher Dashboard</a>
+        <a href="/results.html" class="nav-link">Results</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/results.html" class="btn btn-primary btn-sm">Results Report</a>
+        <button id="teacher-logout-btn" type="button" class="btn btn-danger-outline btn-sm hidden">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-intro">
+    <div class="container page-intro-row">
+      <div>
+        <h1 class="page-title">Smart Teacher Dashboard</h1>
+        <p class="page-subtitle">Generate quizzes from a topic or study material, review and publish questions, distribute via SMS/Email/Link, test SMS gateway errors, and download reports.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button id="reset-demo-btn" type="button" class="btn btn-outline btn-sm hidden">Reset Demo Data</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Role Guard Panel shown if unauthenticated or wrong role -->
+  <main class="container">
+    <section id="teacher-unauthorized-panel" class="panel unauthorized-panel hidden">
+      <h2 class="panel-title" style="margin-bottom:10px;">Teacher Authorization Required</h2>
+      <p class="form-hint" id="teacher-unauthorized-msg" style="font-size:0.95rem; margin-bottom:18px;">
+        Please sign in as a Teacher on the login page to access the Teacher Dashboard.
+      </p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a href="/index.html" class="btn btn-primary">Go to Login Page</a>
+        <a id="teacher-wrong-role-home" href="/student.html" class="btn btn-outline hidden">Open Student Dashboard</a>
+      </div>
+    </section>
+
+    <div id="teacher-dashboard-main" class="hidden">
+      <div class="gateway-notice">
+        <div>
+          <span class="gateway-label">SIMULATED SMS GATEWAY</span>
+          <span style="margin-left:10px; font-size:0.9rem; color:var(--color-text-muted);">
+            SMS dispatches simulate delays, failures, and 1 retry locally (max 160 chars). Email previews are marked when SMTP is unconfigured.
+          </span>
+        </div>
+        <span id="teacher-identity-text" class="form-hint mono"></span>
+      </div>
+
+      <div id="teacher-alert" class="alert hidden" role="status"></div>
+
+      <!-- Quick Jump Links -->
+      <nav class="section-nav-strip" aria-label="Teacher dashboard sections">
+        <a href="#sec-overview" class="btn btn-outline btn-sm">01. Overview</a>
+        <a href="#sec-topic-gen" class="btn btn-outline btn-sm">02. Topic Generator</a>
+        <a href="#sec-material-upload" class="btn btn-outline btn-sm">03. Study Material</a>
+        <a href="#sec-preview-edit" class="btn btn-outline btn-sm">04. Review &amp; Publish</a>
+        <a href="#sec-students" class="btn btn-outline btn-sm">05. Students</a>
+        <a href="#sec-distribute" class="btn btn-outline btn-sm">06. Send Quiz</a>
+        <a href="#sec-sms-reports" class="btn btn-outline btn-sm">07. SMS Status</a>
+        <a href="#sec-email-reports" class="btn btn-outline btn-sm">08. Email Status</a>
+        <a href="#sec-analytics" class="btn btn-outline btn-sm">09. Performance</a>
+        <a href="#sec-downloads" class="btn btn-outline btn-sm">10. Download Results</a>
+        <a href="#sec-sms-testing" class="btn btn-secondary btn-sm">11. SMS Gateway Testing</a>
+      </nav>
+
+      <!-- 1. Dashboard Overview -->
+      <section id="sec-overview" class="kpi-grid" aria-label="Dashboard overview">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Students</div>
+          <div class="kpi-value" id="kpi-students">0</div>
+          <div class="kpi-note">Registered phone &amp; email</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Quizzes</div>
+          <div class="kpi-value" id="kpi-quizzes">0</div>
+          <div class="kpi-note" id="kpi-drafts-note">0 drafts awaiting review</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">SMS Messages Sent</div>
+          <div class="kpi-value" id="kpi-messages">0</div>
+          <div class="kpi-note">Via SIMULATED SMS GATEWAY</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Responses Received</div>
+          <div class="kpi-value" id="kpi-responses">0</div>
+          <div class="kpi-note">SMS &amp; Web quiz answers</div>
+        </div>
+      </section>
+
+      <!-- 2. Generate Quiz by Topic & 3. Upload Study Material -->
+      <div class="dashboard-split">
+        <section id="sec-topic-gen" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">02. Generate Quiz by Topic</h2>
+            <span class="form-hint">AI or Local Fallback</span>
+          </div>
+          <div class="topic-suggestions" aria-label="Sample topics">
+            <button type="button" class="btn btn-outline btn-sm topic-chip-btn" data-topic="Computer Networks">Computer Networks</button>
+            <button type="button" class="btn btn-outline btn-sm topic-chip-btn" data-topic="Database Management Systems">DBMS</button>
+            <button type="button" class="btn btn-outline btn-sm topic-chip-btn" data-topic="Artificial Intelligence">Artificial Intelligence</button>
+            <button type="button" class="btn btn-outline btn-sm topic-chip-btn" data-topic="Python Programming">Python Programming</button>
+            <button type="button" class="btn btn-outline btn-sm topic-chip-btn" data-topic="Environmental Science">Environmental Science</button>
+          </div>
+          <form id="topic-generate-form">
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label class="form-label" for="gen-topic">Topic Name</label>
+                <input id="gen-topic" class="form-control" type="text" placeholder="e.g., Computer Networks or Soil Conservation" required />
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label" for="gen-topic-title">Custom Quiz Title (optional)</label>
+                <input id="gen-topic-title" class="form-control" type="text" placeholder="Auto-generated if left blank" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gen-num-questions">Number of Questions</label>
+                <input id="gen-num-questions" class="form-control" type="number" min="1" max="15" value="5" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gen-difficulty">Difficulty</label>
+                <select id="gen-difficulty" class="form-control">
+                  <option value="Easy">Easy</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gen-qtype">Question Type</label>
+                <select id="gen-qtype" class="form-control">
+                  <option value="MCQ" selected>MCQ (4 Options)</option>
+                  <option value="TF">True / False</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gen-duration">Duration (minutes)</label>
+                <input id="gen-duration" class="form-control" type="number" min="5" max="180" value="15" required />
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label" for="gen-deadline">Response Deadline</label>
+                <input id="gen-deadline" class="form-control" type="datetime-local" required />
+              </div>
+            </div>
+            <button id="topic-generate-btn" type="submit" class="btn btn-primary" style="width:100%;">Generate Questions</button>
+          </form>
+        </section>
+
+        <section id="sec-material-upload" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">03. Upload Study Material</h2>
+            <span class="form-hint">PDF, DOCX, PPTX, TXT, CSV, XLSX</span>
+          </div>
+          <form id="material-generate-form">
+            <div id="material-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drag and drop study material file or click to browse">
+              <div class="dropzone-title" id="dropzone-title-text">Drop study material here or click to choose file</div>
+              <p class="dropzone-sub">Supported: .pdf, .docx, .pptx, .txt, .csv, .xlsx (Max 5 MB)</p>
+              <input id="material-file-input" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.csv,.xls,.xlsx" class="hidden" />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label class="form-label" for="mat-title">Quiz Title (optional)</label>
+                <input id="mat-title" class="form-control" type="text" placeholder="Auto-named from uploaded file if left blank" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mat-num-questions">Number of Questions</label>
+                <input id="mat-num-questions" class="form-control" type="number" min="1" max="15" value="5" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mat-difficulty">Difficulty</label>
+                <select id="mat-difficulty" class="form-control">
+                  <option value="Easy">Easy</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mat-qtype">Question Type</label>
+                <select id="mat-qtype" class="form-control">
+                  <option value="MCQ" selected>MCQ (4 Options)</option>
+                  <option value="TF">True / False</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mat-duration">Duration (minutes)</label>
+                <input id="mat-duration" class="form-control" type="number" min="5" max="180" value="15" required />
+              </div>
+            </div>
+            <button id="material-generate-btn" type="submit" class="btn btn-primary" style="width:100%;">Extract Text &amp; Generate Questions</button>
+          </form>
+          <div id="material-extraction-note" class="alert alert-info hidden" style="margin-top:14px; margin-bottom:0;"></div>
+        </section>
+      </div>
+
+      <!-- 4. Preview and Edit Questions -->
+      <section id="sec-preview-edit" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">04. Preview and Edit Questions</h2>
+            <span class="form-hint" id="selected-quiz-meta">Select a quiz to review, edit, regenerate, or approve &amp; publish</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <select id="question-quiz-select" class="form-control" style="width:auto; min-width:260px;" aria-label="Select quiz to review"></select>
+            <button id="save-draft-btn" type="button" class="btn btn-outline btn-sm">Save as Draft</button>
+            <button id="publish-quiz-btn" type="button" class="btn btn-primary btn-sm">Approve and Publish</button>
+          </div>
+        </div>
+
+        <div id="quiz-source-banner" class="alert alert-info hidden"></div>
+        <div id="quiz-questions-list"></div>
+
+        <details style="margin-top:18px; border-top:1px solid var(--color-border); padding-top:16px;">
+          <summary style="cursor:pointer; font-weight:700; color:var(--color-primary);">
+            + Add Question Manually or Create Blank Quiz
+          </summary>
+          <div class="dashboard-split" style="margin-top:16px; margin-bottom:0;">
+            <form id="add-question-form">
+              <h3 class="card-title">Add Question to Selected Quiz</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="manual-qtype">Question Type</label>
+                  <select id="manual-qtype" class="form-control">
+                    <option value="MCQ">MCQ (4 Options)</option>
+                    <option value="TF">True / False</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="question-marks">Marks</label>
+                  <input id="question-marks" class="form-control" type="number" min="1" max="100" value="1" required />
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label" for="question-text">Question Text</label>
+                  <input id="question-text" class="form-control" type="text" placeholder="Keep concise for 160-char SMS" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="opt-a">Option A</label>
+                  <input id="opt-a" class="form-control" type="text" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="opt-b">Option B</label>
+                  <input id="opt-b" class="form-control" type="text" required />
+                </div>
+                <div class="form-group" id="manual-opt-c-wrap">
+                  <label class="form-label" for="opt-c">Option C</label>
+                  <input id="opt-c" class="form-control" type="text" />
+                </div>
+                <div class="form-group" id="manual-opt-d-wrap">
+                  <label class="form-label" for="opt-d">Option D</label>
+                  <input id="opt-d" class="form-control" type="text" />
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label" for="correct-option">Correct Option</label>
+                  <select id="correct-option" class="form-control" required>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label" for="question-explanation">Short Explanation (optional)</label>
+                  <input id="question-explanation" class="form-control" type="text" placeholder="Shown after student submits answer" />
+                </div>
+              </div>
+              <p class="form-hint mono" id="sms-char-preview" style="margin-bottom:10px;">SMS Length Preview: 0 / 160 chars</p>
+              <button type="submit" class="btn btn-secondary">Add Question</button>
+            </form>
+
+            <form id="create-quiz-form">
+              <h3 class="card-title">Create Blank Quiz Manually</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="quiz-title">Quiz Title</label>
+                  <input id="quiz-title" class="form-control" type="text" placeholder="e.g., Grade 8 Revision" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="quiz-subject">Subject</label>
+                  <input id="quiz-subject" class="form-control" type="text" placeholder="e.g., Science" required />
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label" for="quiz-deadline">Response Deadline</label>
+                  <input id="quiz-deadline" class="form-control" type="datetime-local" required />
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label" for="quiz-description">Description</label>
+                  <textarea id="quiz-description" class="form-control" placeholder="Brief summary"></textarea>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-outline">Create Manual Quiz</button>
+            </form>
+          </div>
+        </details>
+      </section>
+
+      <!-- 5. Manage Students & 6. Send Quiz -->
+      <div class="dashboard-split">
+        <section id="sec-students" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">05. Manage Students</h2>
+          </div>
+          <form id="add-student-form" style="margin-bottom:18px;">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="student-name">Student Name</label>
+                <input id="student-name" class="form-control" type="text" placeholder="e.g., Priya Nair" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="student-phone">Phone Number</label>
+                <input id="student-phone" class="form-control mono" type="text" placeholder="+919876500006" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="student-email">Email (for Login &amp; Email channel)</label>
+                <input id="student-email" class="form-control" type="email" placeholder="priya@example.edu" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="student-grade">Grade / Class</label>
+                <input id="student-grade" class="form-control" type="text" value="Grade 8" required />
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label" for="student-village">Village / School</label>
+                <input id="student-village" class="form-control" type="text" placeholder="e.g., Rampur" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Register Student</button>
+          </form>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="form-label">Select Students or Class for Distribution</span>
+            <button type="button" id="select-all-students-btn" class="btn btn-outline btn-sm">Toggle All</button>
+          </div>
+          <div id="student-checklist" class="student-select-list"></div>
+        </section>
+
+        <section id="sec-distribute" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">06. Send Quiz</h2>
+            <span class="form-hint">Approve &amp; publish quiz before sending</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="send-quiz-select">Published Quiz to Send</label>
+            <select id="send-quiz-select" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sim-mode-select">SMS Gateway Simulation Mode</label>
+            <select id="sim-mode-select" class="form-control">
+              <option value="fast">Fast Random Simulation (Random Delay &amp; Failures)</option>
+              <option value="deterministic_demo">Deterministic Demo Pattern (Immediate, Delayed, Retried, Failed)</option>
+              <option value="realistic">Realistic Network Delay (Short Wait)</option>
+            </select>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+            <button id="send-quiz-btn" type="button" class="btn btn-primary">
+              Send Quiz via SIMULATED SMS GATEWAY
+            </button>
+            <button id="send-email-btn" type="button" class="btn btn-secondary">
+              Send / Preview via Email
+            </button>
+            <button id="generate-link-btn" type="button" class="btn btn-outline">
+              Generate Shareable Web Quiz Link
+            </button>
+          </div>
+
+          <div id="share-link-result" class="share-link-box hidden">
+            <input id="share-link-input" class="form-control mono" type="text" readonly style="flex:1; min-width:200px;" />
+            <button id="copy-link-btn" type="button" class="btn btn-secondary btn-sm">Copy</button>
+            <a id="open-link-anchor" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Quiz</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- 11. SMS Gateway Testing (Dedicated Panel) -->
+      <section id="sec-sms-testing" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">11. SMS Gateway Testing</h2>
+            <span class="form-hint">Simulate real-world SMS errors, single automatic retry, and 160-character validation without sending real SMS</span>
+          </div>
+          <span class="gateway-label">SIMULATED SMS GATEWAY</span>
+        </div>
+
+        <div class="form-grid" style="align-items:end; margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="sms-test-student-select">Selected Demo Student</label>
+            <select id="sms-test-student-select" class="form-control"></select>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btn-test-sms-success" type="button" class="btn btn-primary btn-sm">Test Successful SMS</button>
+            <button id="btn-test-sms-failure" type="button" class="btn btn-danger-outline btn-sm">Simulate SMS Failure</button>
+            <button id="btn-test-sms-delayed" type="button" class="btn btn-outline btn-sm">Simulate Delayed SMS</button>
+            <button id="btn-test-sms-all-errors" type="button" class="btn btn-secondary btn-sm">Simulate All Error Cases</button>
+            <button id="btn-test-sms-reset" type="button" class="btn btn-outline btn-sm">Reset Test Logs</button>
+          </div>
+        </div>
+
+        <div id="sms-test-alerts-grid" class="sms-alerts-grid hidden"></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student Name</th>
+                <th>Student ID</th>
+                <th>Message Content</th>
+                <th>Error Type</th>
+                <th>Error Description</th>
+                <th class="num-col">Attempt #</th>
+                <th>Delivery Status</th>
+                <th>Date &amp; Time</th>
+              </tr>
+            </thead>
+            <tbody id="sms-test-logs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. SMS Delivery Status -->
+      <section id="sec-sms-reports" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">07. SMS Delivery Status (SIMULATED SMS GATEWAY)</h2>
+          <button id="refresh-logs-btn" type="button" class="btn btn-outline btn-sm">Refresh SMS Logs</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Phone</th>
+                <th>Message (Max 160 Chars)</th>
+                <th class="num-col">Chars</th>
+                <th>Delivery Status</th>
+                <th class="num-col">Attempt #</th>
+                <th class="num-col">Delay (ms)</th>
+                <th>Gateway / Error Notes</th>
+              </tr>
+            </thead>
+            <tbody id="delivery-logs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. Email Delivery Status -->
+      <section id="sec-email-reports" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">08. Email Delivery Status &amp; Previews</h2>
+          <span class="form-hint" id="smtp-status-hint">Checking SMTP configuration...</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Recipient Email</th>
+                <th>Quiz</th>
+                <th>Status</th>
+                <th>Provider / Notes</th>
+                <th>Preview</th>
+              </tr>
+            </thead>
+            <tbody id="email-logs-tbody"></tbody>
+          </table>
+        </div>
+        <div id="email-preview-container" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+            <strong id="email-preview-heading">Email Preview</strong>
+            <button type="button" id="download-eml-btn" class="btn btn-outline btn-sm">Download Preview (.txt)</button>
+          </div>
+          <div id="email-preview-body" class="email-preview-box"></div>
+        </div>
+      </section>
+
+      <!-- 9. Student Performance & 10. Download Results -->
+      <div class="dashboard-split">
+        <section id="sec-analytics" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">09. Student Performance</h2>
+            <a href="/results.html" class="btn btn-secondary btn-sm">Open Charts &amp; Leaderboard</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Quiz</th>
+                  <th class="num-col">Score</th>
+                  <th class="num-col">%</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-results-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-downloads" class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">10. Download Results</h2>
+            <span class="form-hint">Real database records (Class, Student, Non-Responders, Failed Deliveries)</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="download-quiz-filter">Filter by Quiz</label>
+            <select id="download-quiz-filter" class="form-control">
+              <option value="">All Quizzes Combined</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:14px;">
+            <button id="download-csv-btn" type="button" class="btn btn-primary">Download CSV</button>
+            <button id="download-xlsx-btn" type="button" class="btn btn-secondary">Download Excel (.xlsx)</button>
+            <button id="download-pdf-btn" type="button" class="btn btn-outline">Download PDF</button>
+          </div>
+          <p class="form-hint" style="margin-top:12px;">
+            Each export includes Student-wise scores, Topic/Quiz details, Completion status, SMS/Email delivery status, Non-Responders, and Failed Delivery logs.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Smart Learning – SMS Quiz Service · Smart Teacher Dashboard</span>
+      <div class="footer-links">
+        <a href="/index.html">Login Page</a>
+        <a href="/results.html">Results Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/teacher.js"></script>
+</body>
+</html>

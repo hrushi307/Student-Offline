@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard &amp; SMS Simulator — Smart Learning – SMS Quiz Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/index.html" class="brand-wordmark">Smart Learning – SMS Quiz Service</a>
+      <button id="mobile-menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="nav-links" aria-label="Primary navigation">
+        <a href="/index.html" class="nav-link">Login</a>
+        <a href="/student.html" class="nav-link active">Student Dashboard</a>
+      </nav>
+      <div class="header-actions">
+        <span class="gateway-label">SIMULATED SMS GATEWAY</span>
+        <button id="student-logout-btn" type="button" class="btn btn-danger-outline btn-sm hidden">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-intro">
+    <div class="container page-intro-row">
+      <div>
+        <h1 class="page-title">Student Dashboard &amp; Feature-Phone SMS Simulator</h1>
+        <p class="page-subtitle">Attempt available quizzes online or via 160-character SMS replies, track your progress and scores, and test simulated SMS error alerts.</p>
+      </div>
+      <span class="gateway-label">SIMULATED SMS GATEWAY</span>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Role Guard Panel shown when unauthenticated or logged in with wrong role -->
+    <section id="student-unauthorized-panel" class="panel unauthorized-panel hidden">
+      <h2 class="panel-title" style="margin-bottom:10px;">Student Authorization Required</h2>
+      <p class="form-hint" id="student-unauthorized-msg" style="font-size:0.95rem; margin-bottom:18px;">
+        Please sign in as a Student on the login page to access your quizzes and SMS simulator.
+      </p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <a href="/index.html" class="btn btn-primary">Go to Login Page</a>
+        <a id="student-wrong-role-home" href="/teacher.html" class="btn btn-outline hidden">Open Teacher Dashboard</a>
+      </div>
+    </section>
+
+    <!-- Authenticated Student Content -->
+    <div id="student-dashboard-main" class="hidden">
+      <div id="student-alert" class="alert hidden" role="status"></div>
+
+      <!-- Student Profile Identity Card -->
+      <section class="panel" aria-label="Student profile">
+        <div class="panel-header" style="margin-bottom:14px;">
+          <div>
+            <h2 class="panel-title" id="stu-profile-name">Student Profile</h2>
+            <span class="form-hint" id="stu-profile-meta">Loading profile...</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="status-text status-ok" id="stu-profile-id">ID: —</span>
+            <button id="refresh-student-dashboard-btn" type="button" class="btn btn-outline btn-sm">Refresh Quizzes</button>
+          </div>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:0;">
+          <div class="kpi-card">
+            <div class="kpi-label">Student Name</div>
+            <div class="kpi-value" id="kpi-stu-name" style="font-size:1.15rem;">—</div>
+            <div class="kpi-note" id="kpi-stu-username">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Student ID</div>
+            <div class="kpi-value mono" id="kpi-stu-id" style="font-size:1.15rem;">—</div>
+            <div class="kpi-note" id="kpi-stu-phone">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Available Quizzes</div>
+            <div class="kpi-value" id="kpi-stu-total-quizzes">0</div>
+            <div class="kpi-note" id="kpi-stu-completed-note">0 completed</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Latest Score</div>
+            <div class="kpi-value" id="kpi-stu-latest-score">—</div>
+            <div class="kpi-note" id="kpi-stu-latest-status">Ready</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Available Quizzes -->
+      <section class="panel" aria-label="Available quizzes">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">1. Available Quizzes</h2>
+            <span class="form-hint">Click Start Quiz to attempt questions step by step or review a completed score.</span>
+          </div>
+        </div>
+        <div id="student-quizzes-grid" class="quiz-cards-grid">
+          <p class="form-hint">Loading available quizzes...</p>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Quiz Runner & Final Score -->
+      <section id="student-quiz-runner" class="panel hidden" aria-label="Interactive quiz runner">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="runner-quiz-title">Quiz Runner</h2>
+            <span class="form-hint" id="runner-quiz-meta">—</span>
+          </div>
+          <div id="runner-submission-status"></div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span class="form-label" id="runner-progress-label">Quiz Progress: 0 / 0 answered</span>
+            <span class="form-hint mono" id="runner-progress-pct">0%</span>
+          </div>
+          <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="runner-progress-track">
+            <div class="progress-bar-fill" id="runner-progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <!-- Question Panel -->
+        <div id="runner-question-panel" class="hidden">
+          <h3 id="runner-question-heading" style="font-size:1.05rem; margin-bottom:12px;">Question</h3>
+          <div id="runner-options-container"></div>
+
+          <div id="runner-feedback-box" class="alert hidden" role="status"></div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <button id="runner-submit-btn" type="button" class="btn btn-primary">Submit Answer</button>
+            <button id="runner-next-btn" type="button" class="btn btn-secondary hidden">Next Question</button>
+            <button id="runner-view-score-btn" type="button" class="btn btn-outline hidden">View Final Score</button>
+          </div>
+        </div>
+
+        <!-- Final Score & Review Panel -->
+        <div id="runner-result-panel" class="hidden">
+          <div class="kpi-grid" style="margin-bottom:18px;">
+            <div class="kpi-card">
+              <div class="kpi-label">Final Score</div>
+              <div class="kpi-value" id="runner-final-score">0 / 0</div>
+              <div class="kpi-note" id="runner-final-pct">0%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Correct Answers</div>
+              <div class="kpi-value status-ok" id="runner-correct-count">0</div>
+              <div class="kpi-note">Points earned</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Incorrect Answers</div>
+              <div class="kpi-value status-err" id="runner-incorrect-count">0</div>
+              <div class="kpi-note">Review explanations below</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Quiz Submission Status</div>
+              <div class="kpi-value" id="runner-final-status" style="font-size:1.25rem;">Completed</div>
+              <div class="kpi-note">Recorded in SQLite</div>
+            </div>
+          </div>
+
+          <h3 style="font-size:1rem; margin-bottom:10px;">Answer Review</h3>
+          <div id="runner-review-list"></div>
+        </div>
+      </section>
+
+      <!-- Section 3: Feature-Phone SMS Simulator (Preserved) -->
+      <section class="panel" aria-label="Feature-phone SMS simulator">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">2. Feature-Phone SMS Simulator (160-Char Keypad Mode)</h2>
+            <span class="form-hint">Reply using simple keywords (START) or option letters (A, B, C, D) on the simulated keypad.</span>
+          </div>
+          <button id="refresh-inbox-btn" type="button" class="btn btn-outline btn-sm">Refresh SMS Inbox</button>
+        </div>
+
+        <div class="simulator-layout">
+          <!-- Realistic Feature-Phone Hardware Frame -->
+          <section class="phone-chassis" aria-label="Simulated feature phone">
+            <div class="phone-earpiece"></div>
+            <div class="phone-brand">GRAMIN-105 GSM</div>
+
+            <div class="phone-screen">
+              <div class="phone-status-bar">
+                <span>GSM |||| 2G</span>
+                <span id="phone-active-number">Loading...</span>
+                <span>BAT 88%</span>
+              </div>
+              <div class="phone-gateway-banner">SIMULATED SMS GATEWAY</div>
+
+              <div id="phone-inbox" class="phone-inbox" aria-live="polite">
+                <div class="sms-bubble sms-outbound">Loading your SMS inbox...</div>
+              </div>
+
+              <form id="phone-reply-form" class="phone-compose-bar">
+                <input id="phone-reply-input" class="phone-input" type="text" maxlength="160" placeholder="Type START or A/B/C/D" autocomplete="off" />
+                <button type="submit" class="phone-send-btn">SEND</button>
+              </form>
+            </div>
+
+            <!-- Tactile Feature-Phone Keypad -->
+            <div class="phone-keypad">
+              <div class="keypad-action-row">
+                <button type="button" class="key-btn key-btn-accent" data-key="A">A</button>
+                <button type="button" class="key-btn key-btn-accent" data-key="B">B</button>
+                <button type="button" class="key-btn key-btn-accent" data-key="C">C</button>
+                <button type="button" class="key-btn key-btn-accent" data-key="D">D</button>
+              </div>
+              <div class="keypad-num-grid">
+                <button type="button" class="key-btn" data-key="START">START<span class="key-sub">Begin</span></button>
+                <button type="button" class="key-btn" data-key="2">2<span class="key-sub">ABC</span></button>
+                <button type="button" class="key-btn" data-key="3">3<span class="key-sub">DEF</span></button>
+                <button type="button" class="key-btn" data-key="4">4<span class="key-sub">GHI</span></button>
+                <button type="button" class="key-btn" data-key="5">5<span class="key-sub">JKL</span></button>
+                <button type="button" class="key-btn" data-key="6">6<span class="key-sub">MNO</span></button>
+                <button type="button" class="key-btn" data-key="7">7<span class="key-sub">PQRS</span></button>
+                <button type="button" class="key-btn" data-key="8">8<span class="key-sub">TUV</span></button>
+                <button type="button" class="key-btn" data-key="9">9<span class="key-sub">WXYZ</span></button>
+                <button type="button" class="key-btn" id="keypad-clear-btn">CLR<span class="key-sub">Clear</span></button>
+                <button type="button" class="key-btn" data-key="0">0<span class="key-sub">Space</span></button>
+                <button type="button" class="key-btn key-btn-accent" id="keypad-send-btn">OK<span class="key-sub">Send</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Live SMS Status & Quick Commands -->
+          <div>
+            <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:18px;">
+              <div class="kpi-card">
+                <div class="kpi-label">SMS Quiz Status</div>
+                <div class="kpi-value" id="stu-status" style="font-size:1.15rem;">—</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">SMS Score</div>
+                <div class="kpi-value" id="stu-score" style="font-size:1.15rem;">0 / 0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Percentage</div>
+                <div class="kpi-value" id="stu-pct" style="font-size:1.15rem;">0%</div>
+              </div>
+            </div>
+
+            <div class="surface-card" style="margin-bottom:16px;">
+              <div class="panel-header" style="margin-bottom:12px;">
+                <h3 class="panel-title">Active SMS Question</h3>
+                <span class="form-hint mono" id="stu-quiz-title">No active quiz</span>
+              </div>
+              <div id="active-question-box">
+                <p class="form-hint">Send <strong>START</strong> on the phone keypad to receive Question 1.</p>
+              </div>
+            </div>
+
+            <div class="surface-card" style="margin-bottom:16px;">
+              <div class="panel-header" style="margin-bottom:12px;">
+                <h3 class="panel-title">Quick SMS Reply Commands</h3>
+                <span class="form-hint">Accepts A/B/C/D, lowercase, and flags invalid replies</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <button type="button" class="btn btn-primary btn-sm quick-cmd-btn" data-cmd="START">Send START</button>
+                <button type="button" class="btn btn-secondary btn-sm quick-cmd-btn" data-cmd="A">Reply A</button>
+                <button type="button" class="btn btn-secondary btn-sm quick-cmd-btn" data-cmd="B">Reply B</button>
+                <button type="button" class="btn btn-secondary btn-sm quick-cmd-btn" data-cmd="C">Reply C</button>
+                <button type="button" class="btn btn-secondary btn-sm quick-cmd-btn" data-cmd="D">Reply D</button>
+                <button type="button" class="btn btn-outline btn-sm quick-cmd-btn" data-cmd="b">Test lowercase "b"</button>
+                <button type="button" class="btn btn-outline btn-sm quick-cmd-btn" data-cmd="XYZ">Test invalid "XYZ"</button>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="panel-header" style="margin-bottom:12px;">
+                <h3 class="panel-title">Your SMS Delivery History</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Direction</th>
+                      <th>Message</th>
+                      <th class="num-col">Chars</th>
+                      <th>Status</th>
+                      <th class="num-col">Delay (ms)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="student-delivery-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Student SMS Error Testing -->
+      <section class="panel" aria-label="Student SMS error testing">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">3. SMS Error Testing (Safe Simulation)</h2>
+            <span class="form-hint">Simulate all four SMS delivery errors and retry behavior without affecting your quiz scores.</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btn-student-test-errors" type="button" class="btn btn-primary btn-sm">Test SMS Errors</button>
+            <button id="btn-student-retest-errors" type="button" class="btn btn-secondary btn-sm hidden">Test Again</button>
+            <button id="btn-student-reset-errors" type="button" class="btn btn-danger-outline btn-sm">Reset Error Logs</button>
+          </div>
+        </div>
+
+        <div id="student-error-summary" class="alert alert-info hidden" role="status"></div>
+        <div id="student-error-cards" class="sms-alerts-grid"></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Phone Used</th>
+                <th>Error Case</th>
+                <th>Message Preview</th>
+                <th class="num-col">Chars</th>
+                <th>Retry Status</th>
+                <th>Final Status</th>
+              </tr>
+            </thead>
+            <tbody id="student-error-logs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Smart Learning – SMS Quiz Service · Student Portal · SIMULATED SMS GATEWAY</span>
+      <div class="footer-links">
+        <a href="/index.html">Login Page</a>
+        <a href="/student.html">Student Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/student.js"></script>
+</body>
+</html>
