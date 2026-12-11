@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         method: "POST",
         body: JSON.stringify({ identifier, password, role }),
       });
-      window.location.href = res.redirect_to;
+      window.location.href = (res.redirect_to || "teacher.html").replace(/^\//, "");
     } catch (err) {
       showAlert(err.message, "error");
       loginSubmitBtn.disabled = false;
@@ -156,7 +156,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         method: "POST",
         body: JSON.stringify({ role }),
       });
-      window.location.href = res.redirect_to;
+      window.location.href = (res.redirect_to || "teacher.html").replace(/^\//, "");
     } catch (err) {
       showAlert(err.message, "error");
       btnEl.disabled = false;
@@ -182,7 +182,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (session && session.user) {
       const u = session.user;
-      const targetHref = u.role === "teacher" ? "/teacher.html" : "/student.html";
+      const targetHref = u.role === "teacher" ? "teacher.html" : "student.html";
       const roleLabel = u.role === "teacher" ? "Teacher" : "Student";
       activeSessionBanner.classList.remove("hidden");
       activeSessionText.textContent = `Signed in as ${u.name} (${roleLabel})`;

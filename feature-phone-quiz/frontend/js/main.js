@@ -105,7 +105,7 @@ async function logoutAndRedirect() {
   } catch {
     // ignore logout error and still return to login screen
   }
-  window.location.href = "/index.html";
+  window.location.href = "index.html";
 }
 
 function escapeHtml(text) {

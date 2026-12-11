@@ -3,16 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GraminSMS Quiz — Feature-Phone Quiz &amp; Revision Service over SMS</title>
+    <title>Smart Learning – SMS Quiz Service | GraminSMS Quiz</title>
     <meta name="description" content="Feature-Phone Quiz and Revision Service over a Simulated SMS Gateway for offline and rural learners." />
-    <meta property="og:title" content="GraminSMS Quiz — Feature-Phone Quiz &amp; Revision Service over SMS" />
+    <meta property="og:title" content="Smart Learning – SMS Quiz Service | GraminSMS Quiz" />
     <meta property="og:description" content="Feature-Phone Quiz and Revision Service over a Simulated SMS Gateway for offline and rural learners." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body>
+  <body style="margin:0;background:#f7faf8;color:#1f2933;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.__renderRawStaticFallback = function () {
+        var root = document.getElementById('root');
+        if (!root || window.__GRAMIN_APP_MOUNTED__) return;
+        root.innerHTML =
+          '<div style="max-width:720px;margin:48px auto;padding:28px;background:#ffffff;border:1px solid #b7cbbd;border-radius:14px;box-shadow:0 12px 30px rgba(27,67,50,0.08);">' +
+          '<div style="font-family:monospace;font-weight:700;font-size:13px;color:#2d6a4f;margin-bottom:8px;">SIMULATED SMS GATEWAY · CHALLENGE 02</div>' +
+          '<h1 style="margin:0 0 10px;color:#1b4332;font-size:28px;">Smart Learning – SMS Quiz Service</h1>' +
+          '<p style="color:#52606d;line-height:1.6;margin:0 0 20px;">This repository is published from source root without a Vite build step. Run <strong>npm run build</strong> via GitHub Actions Pages or open the standalone frontend preview below.</p>' +
+          '<a href="./feature-phone-quiz/frontend/index.html" style="display:inline-block;padding:12px 20px;background:#1b4332;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:600;">Open Frontend Portal</a>' +
+          '</div>';
+      };
+    </script>
+    <script type="module" src="/src/main.tsx" onerror="window.__renderRawStaticFallback && window.__renderRawStaticFallback()"></script>
   </body>
 </html>
-
